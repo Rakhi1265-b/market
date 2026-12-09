@@ -1,5 +1,9 @@
 # Crypto Price Prediction with AI-Based Robo Advisor
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Rakhi1265-b/market)
+
+For public web hosting, use the deployment button and the included `render.yaml`. See [deployment notes](DEPLOYMENT.md). The default configuration requests Render's free plan; seven-model training may exceed its memory limits with larger datasets.
+
 Local Flask implementation of the supplied thesis, extension, slides, and navy/cyan screenshots. Includes CSV upload and Yahoo Finance cryptocurrency history, Ridge, SGD, Random Forest, Bagging, AdaBoost, ARIMA, a real PyTorch LSTM, comparative charts, a future price scenario, and risk-based Buy / Hold / Sell decision support.
 
 ## Run on Windows
