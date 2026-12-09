@@ -1,5 +1,7 @@
 # Crypto Price Prediction with AI-Based Robo Advisor
 
+New to the code? Read [the code guide](CODE_GUIDE.md) for the application flow, model explanations, adviser formulas and suggested improvements.
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Rakhi1265-b/market)
 
 For public web hosting, use the deployment button and the included `render.yaml`. See [deployment notes](DEPLOYMENT.md). The default configuration requests Render's free plan; seven-model training may exceed its memory limits with larger datasets.

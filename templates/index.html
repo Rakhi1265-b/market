@@ -1,21 +1,242 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Predicting Market Performance</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
-<body>
-<svg class="symbols" xmlns="http://www.w3.org/2000/svg"><symbol id="chart" viewBox="0 0 48 48"><path d="M6 5v35h37M13 28l10-12 8 7L42 11"/></symbol><symbol id="robot" viewBox="0 0 48 48"><rect x="9" y="13" width="30" height="27" rx="5"/><path d="M24 5v8M3 23v10m42-10v10"/><circle cx="18" cy="24" r="2"/><circle cx="30" cy="24" r="2"/><path d="M17 33h4m6 0h4"/></symbol><symbol id="brain" viewBox="0 0 48 48"><path d="M22 8c-9-7-15 1-13 7-9 4-7 16 0 17-1 10 10 13 13 6zm4 0c9-7 15 1 13 7 9 4 7 16 0 17 1 10-10 13-13 6z"/></symbol><symbol id="live" viewBox="0 0 48 48"><path d="M23 6c12 0 20 9 20 20M23 14c7 0 12 5 12 12M23 22c2 0 4 2 4 4M9 23l16 16C10 48 0 34 9 23z"/></symbol></svg>
-<main>
-<section id="dashboard" class="view">
-<header><svg class="hero-icon"><use href="#chart"/></svg><h1>PREDICTING MARKET PERFORMANCE</h1><p>Advanced ML models for time series forecasting</p></header>
-<form id="predict-form" class="panel">
-<label for="mode">◉ &nbsp; Select Mode</label><select id="mode" name="mode" required><option value="">-- Select Mode --</option><option value="csv">▤ &nbsp; Upload Dataset Mode</option><option value="live">◉ &nbsp; Live Crypto Mode</option></select>
-<div id="csv-fields" hidden><label for="file">▤ &nbsp; Upload Historical Dataset (CSV)</label><input id="file" name="file" type="file" accept=".csv"><p class="hint">One asset per file · Date and Close / Price columns · At least 100 observations</p><a href="/static/sample_bitcoin.csv" download>Download sample dataset</a><span class="hint"> (synthetic demonstration data)</span></div>
-<div id="coin-fields" hidden><label for="coin">₿ &nbsp; Select Coin</label><select id="coin" name="coin"><option value="">-- Select Coin --</option>{% for symbol,name in coins.items() %}<option value="{{symbol}}">{{name}} ({{symbol}})</option>{% endfor %}</select></div>
-<label for="years">▦ &nbsp; Prediction Period (Years)</label><select id="years" name="years">{% for year in [1,2,3,5,10] %}<option value="{{year}}" {% if year == 2 %}selected{% endif %}>{{year}} Years</option>{% endfor %}</select>
-<button id="generate" class="primary full" type="submit">ϟ &nbsp; Generate Predictions</button><div id="progress" role="status" hidden><span class="spinner"></span> Training seven models and evaluating the chronological holdout…<p class="hint">This may take several minutes. Keep this page open.</p></div>
-</form>
-<div class="features"><article><svg><use href="#brain"/></svg><h3>7 ML Models</h3><p>Advanced ensemble of machine learning algorithms for accurate forecasting</p></article><article><svg><use href="#chart"/></svg><h3>Visual Analytics</h3><p>Interactive charts and comprehensive visualization tools</p></article><article><svg><use href="#live"/></svg><h3>Live Market Integration</h3><p>Cryptocurrency history powered by live market APIs</p></article></div>
-</section>
-<section id="results" class="view wide" hidden><header class="compact"><h1>Forecasting Results</h1><p>Comparative analysis of machine learning forecasting models</p><p id="dataset-info"></p></header><nav><button data-view="dashboard">← Back</button><button class="print">▣ Print</button><button data-view="advisor">♟ Robo-Adviser</button><button id="export">↓ Export Metrics</button></nav><div id="summary" class="panel stats"></div><p class="hint centered">Chronological 80/20 split · One-step predictions using prior observed prices · R² is a goodness-of-fit score, not prediction accuracy</p><div id="model-grid"></div><div class="panel"><h2>Future price scenario</h2><p class="hint">Model-informed log-price drift with a historical volatility envelope. Long-range scenarios are not validated forecasts; the band is an illustrative 90% model interval.</p><div id="scenario-chart"></div></div></section>
-<section id="advisor" class="view" hidden><header><svg class="hero-icon"><use href="#robot"/></svg><h1>AI ROBO-ADVISER</h1><p>Personalized investment recommendations based on your profile</p></header><nav><button data-view="results">← Back to Dashboard</button><button data-view="advisor">♟ Robo Config</button><button class="print">▣ Print</button></nav><form id="advice-form" class="panel"><h2>♟ Investor Profile Configuration</h2><div class="form-grid"><div><label>♟ &nbsp; Investor Type</label><div class="toggle"><button type="button" class="selected" data-type="Individual">Individual</button><button type="button" data-type="Institutional">Institutional</button></div></div><div><label for="horizon">▦ &nbsp; Investment Horizon (Years)</label><input id="horizon" type="number" min="1" max="30" value="5" required></div><div><label for="target">% &nbsp; Expected Annual Return (%)</label><input id="target" type="number" min="-99" max="1000" step=".1" value="8" required></div><div><label for="amount">▣ &nbsp; Investment Amount ($)</label><input id="amount" type="number" min="1" max="1000000000000" step=".01" value="10000" required></div></div><label for="risk">⚖ &nbsp; Risk Tolerance</label><div class="range-labels"><span>Conservative</span><span id="risk-label">Moderate (5/10)</span><span>Aggressive</span></div><input id="risk" type="range" min="1" max="10" value="5"><button class="primary full" type="submit">ϟ &nbsp; Generate AI Recommendations</button></form></section>
-<section id="recommendation" class="view" hidden><div class="panel recommendation"><header><svg class="hero-icon"><use href="#robot"/></svg><h1>AI Investment Recommendation</h1><p>Personalized portfolio allocation based on your risk profile and investment goals</p></header><div id="advice-cards" class="form-grid"></div><p id="explanation"></p><p class="hint">Educational decision support. Returns are uncertain and losses are possible. No trades are placed.</p><nav><button class="primary" data-view="results">⌂ Back to Dashboard</button><button data-view="advisor">⟳ Adjust Parameters</button><button class="print">▣ Print Report</button></nav></div></section>
-<div id="error" role="alert" hidden></div><footer>Crypto Price Prediction with AI-Based Robo Advisor · Academic project</footer>
-</main><script src="{{ url_for('static', filename='app.js') }}"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Predicting Market Performance</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="chart" viewBox="0 0 48 48">
+        <path d="M6 5v35h37M13 28l10-12 8 7L42 11" />
+      </symbol>
+      <symbol id="robot" viewBox="0 0 48 48">
+        <rect x="9" y="13" width="30" height="27" rx="5" />
+        <path d="M24 5v8M3 23v10m42-10v10" />
+        <circle cx="18" cy="24" r="2" />
+        <circle cx="30" cy="24" r="2" />
+        <path d="M17 33h4m6 0h4" />
+      </symbol>
+      <symbol id="brain" viewBox="0 0 48 48">
+        <path
+          d="M22 8c-9-7-15 1-13 7-9 4-7 16 0 17-1 10 10 13 13 6zm4 0c9-7 15 1 13 7 9 4 7 16 0 17 1 10-10 13-13 6z"
+        />
+      </symbol>
+      <symbol id="live" viewBox="0 0 48 48">
+        <path
+          d="M23 6c12 0 20 9 20 20M23 14c7 0 12 5 12 12M23 22c2 0 4 2 4 4M9 23l16 16C10 48 0 34 9 23z"
+        />
+      </symbol>
+    </svg>
+    <main>
+      <section id="dashboard" class="view">
+        <header>
+          <svg class="hero-icon"><use href="#chart" /></svg>
+          <h1>PREDICTING MARKET PERFORMANCE</h1>
+          <p>Advanced ML models for time series forecasting</p>
+        </header>
+        <form id="predict-form" class="panel">
+          <label for="mode">◉ &nbsp; Select Mode</label
+          ><select id="mode" name="mode" required>
+            <option value="">-- Select Mode --</option>
+            <option value="csv">▤ &nbsp; Upload Dataset Mode</option>
+            <option value="live">◉ &nbsp; Live Crypto Mode</option>
+          </select>
+          <div id="csv-fields" hidden>
+            <label for="file">▤ &nbsp; Upload Historical Dataset (CSV)</label
+            ><input id="file" name="file" type="file" accept=".csv" />
+            <p class="hint">
+              One asset per file · Date and Close / Price columns · At least 100
+              observations
+            </p>
+            <a href="/static/sample_bitcoin.csv" download
+              >Download sample dataset</a
+            ><span class="hint"> (synthetic demonstration data)</span>
+          </div>
+          <div id="coin-fields" hidden>
+            <label for="coin">₿ &nbsp; Select Coin</label
+            ><select id="coin" name="coin">
+              <option value="">-- Select Coin --</option>
+              {% for symbol,name in coins.items() %}
+              <option value="{{symbol}}">{{name}} ({{symbol}})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <label for="years">▦ &nbsp; Prediction Period (Years)</label
+          ><select id="years" name="years">
+            {% for year in [1,2,3,5,10] %}
+            <!-- prettier-ignore -->
+            <option value="{{year}}" {% if year == 2 %}selected{% endif %}>
+              {{year}} Years
+            </option>
+            {% endfor %}
+          </select>
+          <button id="generate" class="primary full" type="submit">
+            ϟ &nbsp; Generate Predictions
+          </button>
+          <div id="progress" role="status" hidden>
+            <span class="spinner"></span> Training seven models and evaluating
+            the chronological holdout…
+            <p class="hint">
+              This may take several minutes. Keep this page open.
+            </p>
+          </div>
+        </form>
+        <div class="features">
+          <article>
+            <svg><use href="#brain" /></svg>
+            <h3>7 ML Models</h3>
+            <p>
+              Advanced ensemble of machine learning algorithms for accurate
+              forecasting
+            </p>
+          </article>
+          <article>
+            <svg><use href="#chart" /></svg>
+            <h3>Visual Analytics</h3>
+            <p>Interactive charts and comprehensive visualization tools</p>
+          </article>
+          <article>
+            <svg><use href="#live" /></svg>
+            <h3>Live Market Integration</h3>
+            <p>Cryptocurrency history powered by live market APIs</p>
+          </article>
+        </div>
+      </section>
+      <section id="results" class="view wide" hidden>
+        <header class="compact">
+          <h1>Forecasting Results</h1>
+          <p>Comparative analysis of machine learning forecasting models</p>
+          <p id="dataset-info"></p>
+        </header>
+        <nav>
+          <button data-view="dashboard">← Back</button
+          ><button class="print">▣ Print</button
+          ><button data-view="advisor">♟ Robo-Adviser</button
+          ><button id="export">↓ Export Metrics</button>
+        </nav>
+        <div id="summary" class="panel stats"></div>
+        <p class="hint centered">
+          Chronological 80/20 split · One-step predictions using prior observed
+          prices · R² is a goodness-of-fit score, not prediction accuracy
+        </p>
+        <div id="model-grid"></div>
+        <div class="panel">
+          <h2>Future price scenario</h2>
+          <p class="hint">
+            Model-informed log-price drift with a historical volatility
+            envelope. Long-range scenarios are not validated forecasts; the band
+            is an illustrative 90% model interval.
+          </p>
+          <div id="scenario-chart"></div>
+        </div>
+      </section>
+      <section id="advisor" class="view" hidden>
+        <header>
+          <svg class="hero-icon"><use href="#robot" /></svg>
+          <h1>AI ROBO-ADVISER</h1>
+          <p>Personalized investment recommendations based on your profile</p>
+        </header>
+        <nav>
+          <button data-view="results">← Back to Dashboard</button
+          ><button data-view="advisor">♟ Robo Config</button
+          ><button class="print">▣ Print</button>
+        </nav>
+        <form id="advice-form" class="panel">
+          <h2>♟ Investor Profile Configuration</h2>
+          <div class="form-grid">
+            <div>
+              <label>♟ &nbsp; Investor Type</label>
+              <div class="toggle">
+                <button type="button" class="selected" data-type="Individual">
+                  Individual</button
+                ><button type="button" data-type="Institutional">
+                  Institutional
+                </button>
+              </div>
+            </div>
+            <div>
+              <label for="horizon">▦ &nbsp; Investment Horizon (Years)</label
+              ><input
+                id="horizon"
+                type="number"
+                min="1"
+                max="30"
+                value="5"
+                required
+              />
+            </div>
+            <div>
+              <label for="target">% &nbsp; Expected Annual Return (%)</label
+              ><input
+                id="target"
+                type="number"
+                min="-99"
+                max="1000"
+                step=".1"
+                value="8"
+                required
+              />
+            </div>
+            <div>
+              <label for="amount">▣ &nbsp; Investment Amount ($)</label
+              ><input
+                id="amount"
+                type="number"
+                min="1"
+                max="1000000000000"
+                step=".01"
+                value="10000"
+                required
+              />
+            </div>
+          </div>
+          <label for="risk">⚖ &nbsp; Risk Tolerance</label>
+          <div class="range-labels">
+            <span>Conservative</span><span id="risk-label">Moderate (5/10)</span
+            ><span>Aggressive</span>
+          </div>
+          <input id="risk" type="range" min="1" max="10" value="5" /><button
+            class="primary full"
+            type="submit"
+          >
+            ϟ &nbsp; Generate AI Recommendations
+          </button>
+        </form>
+      </section>
+      <section id="recommendation" class="view" hidden>
+        <div class="panel recommendation">
+          <header>
+            <svg class="hero-icon"><use href="#robot" /></svg>
+            <h1>AI Investment Recommendation</h1>
+            <p>
+              Personalized portfolio allocation based on your risk profile and
+              investment goals
+            </p>
+          </header>
+          <div id="advice-cards" class="form-grid"></div>
+          <p id="explanation"></p>
+          <p class="hint">
+            Educational decision support. Returns are uncertain and losses are
+            possible. No trades are placed.
+          </p>
+          <nav>
+            <button class="primary" data-view="results">
+              ⌂ Back to Dashboard</button
+            ><button data-view="advisor">⟳ Adjust Parameters</button
+            ><button class="print">▣ Print Report</button>
+          </nav>
+        </div>
+      </section>
+      <div id="error" role="alert" hidden></div>
+      <footer>
+        Crypto Price Prediction with AI-Based Robo Advisor · Academic project
+      </footer>
+    </main>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
