@@ -1,0 +1,7 @@
+Flask>=3.1,<4
+numpy>=2.2,<3
+pandas>=2.2,<4
+scikit-learn>=1.6,<2
+statsmodels>=0.14,<1
+torch>=2.6,<3
+gunicorn>=23,<24; sys_platform != 'win32'

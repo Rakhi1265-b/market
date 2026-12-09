@@ -1,0 +1,7 @@
+.git
+.venv
+__pycache__
+reference_notes
+*.log
+.env
+tests
